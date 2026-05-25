@@ -1,0 +1,30 @@
+{
+  "apiVersion": "governance.toolkit/v1",
+  "name": "advanced-geospatial-policy",
+  "default_action": "allow",
+  "rules": [
+    {
+      "name": "geofence-restricted-airspace",
+      "condition": "action == 'order_drone' and bounding_box and intersects_restricted(bounding_box, [-115.9, 37.1, -115.6, 37.4])",
+      "action": "deny",
+      "description": "Drones cannot be ordered into Area 51 restricted airspace."
+    },
+    {
+      "name": "quota-high-res-tiles",
+      "condition": "action == 'fetch_satellite' and resolution < 0.5",
+      "action": "quota",
+      "daily_limit": 2,
+      "description": "Limit expensive high-resolution satellite tile fetches to 2 per day."
+    },
+    {
+      "name": "redact-pii-in-residential",
+      "condition": "action == 'query_parcel' and zone_type == 'residential'",
+      "action": "redact",
+      "redact_config": {
+        "fields": ["owner_name", "tax_id", "phone_number"],
+        "mask": "[REDACTED FOR PRIVACY]"
+      },
+      "description": "Automatically redact PII when querying residential parcels."
+    }
+  ]
+}
